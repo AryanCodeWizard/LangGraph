@@ -22,12 +22,20 @@ if user_input:
     with st.chat_message('user'):
         st.markdown(user_input)
 
-    response = chatbot.invoke({'messages': user_input}, config=CONFIG)
-    
 
-    ai_message = response['messages'][-1].content[0]['text']
-    
 
-    st.session_state['message_history'].append({'role': 'assistant', 'content': ai_message})
     with st.chat_message('assistant'):
-        st.markdown(ai_message)
+        ai_message = st.write_stream(
+            message_chunk.content[0].get("text", "") for message_chunk ,metadata in chatbot.stream(
+                {"messages": [HumanMessage(content=user_input)]},
+                config=CONFIG,
+                stream_mode="messages",
+            )
+            if message_chunk.content and "text" in message_chunk.content[0]
+        )
+        st.session_state['message_history'].append({'role': 'assistant', 'content': ai_message})
+
+
+
+
+
